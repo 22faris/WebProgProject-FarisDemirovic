@@ -62,4 +62,25 @@ final class UserSettingsDAO extends BaseDAO
     {
         return $this->pdo->query('SELECT * FROM user_settings ORDER BY user_id')->fetchAll();
     }
+
+    public function findAllByUserId(int $userId): array
+    {
+        $row = $this->findById($userId);
+        return $row === null ? [] : [$row];
+    }
+
+    public function findByIdForUser(int $id, int $userId): ?array
+    {
+        return $id === $userId ? $this->findById($id) : null;
+    }
+
+    public function updateForUser(int $id, int $userId, array $data): bool
+    {
+        return $id === $userId && $this->findById($id) !== null ? $this->update($id, $data) : false;
+    }
+
+    public function deleteForUser(int $id, int $userId): bool
+    {
+        return $id === $userId ? $this->delete($id) : false;
+    }
 }

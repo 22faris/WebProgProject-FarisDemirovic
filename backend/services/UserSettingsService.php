@@ -3,6 +3,7 @@ declare(strict_types=1);
 final class UserSettingsService extends EntityService
 {
     protected function fields(): array { return ['user_id','preferred_currency']; }
+    protected function ownerFieldIsImmutable(): bool { return true; }
     protected function validate(array $data,bool $creating): array
     {
         if (!$creating&&array_key_exists('user_id',$data)) throw new ApiException(400,'user_id cannot be changed.');

@@ -13,4 +13,16 @@ final class UserService extends EntityService
         return $out;
     }
     public function create(array $data): array { $id=$this->dao->create($this->validate($data,true)); return $this->get($id); }
+
+    public function changeRole(int $id, string $role): array
+    {
+        if (!in_array($role, ['admin', 'user'], true)) {
+            throw new ApiException(400, 'role must be admin or user.');
+        }
+        $this->get($id);
+        if (!$this->dao->setRole($id, $role)) {
+            throw new ApiException(404, 'Record not found.', 'not_found');
+        }
+        return $this->get($id);
+    }
 }

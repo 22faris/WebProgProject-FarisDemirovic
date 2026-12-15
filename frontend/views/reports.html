@@ -1,40 +1,20 @@
-        <!-- REPORTS -->
-                <section id="reports" class="page-section hidden">
-                    <div class="section-intro">
-                        <h2>Reports</h2>
-                        <p>Understand your financial habits.</p>
-                    </div>
-                    <div class="summary-grid">
-                        <article class="summary-card">
-                            <p>Income</p><h2>3,200 KM</h2>
-                            <span class="card-note">This month</span>
-                        </article>
-                        <article class="summary-card">
-                            <p>Expenses</p><h2>750 KM</h2>
-                            <span class="card-note">This month</span>
-                        </article>
-                        <article class="summary-card">
-                            <p>Net savings</p><h2>2,450 KM</h2>
-                            <span class="card-note">Income minus expenses</span>
-                        </article>
-                    </div>
-                    <article class="panel">
-                        <h3>Spending breakdown</h3>
-                        <p class="muted-text">Example monthly category totals</p>
-                        <div class="report-row"><span>Food</span><strong>300 KM</strong></div>
-                        <div class="report-row"><span>Transport</span><strong>180 KM</strong></div>
-                        <div class="report-row"><span>Shopping</span><strong>140 KM</strong></div>
-                        <div class="report-row"><span>Bills</span><strong>130 KM</strong></div>
-                    </article>
-                    <article class="panel">
-                        <h3>Currency converter</h3>
-                        <p class="muted-text">Convert a sample amount using the latest Frankfurter reference rate.</p>
-                        <form id="currency-convert-form" class="d-flex flex-wrap gap-2 align-items-end">
-                            <label>Amount<input id="convert-amount" class="form-control" type="number" min="0.01" step="0.01" value="25" required></label>
-                            <label>From<select id="convert-from" class="form-control"><option>EUR</option><option>BAM</option><option>USD</option><option>GBP</option><option>CHF</option></select></label>
-                            <label>To<select id="convert-to" class="form-control"><option>BAM</option><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option></select></label>
-                            <button class="btn btn-primary" type="submit">Convert</button>
-                        </form>
-                        <p id="currency-convert-message" class="muted-text mt-3" role="status" aria-live="polite"></p>
-                    </article>
-                </section>
+<section id="reports" class="page-section">
+    <div class="section-intro"><h2>Reports</h2><p>Financial summaries from your account records.</p></div>
+    <div class="summary-grid">
+        <article class="summary-card"><p>Income</p><h2 id="report-income">0.00 KM</h2><span class="card-note">This month</span></article>
+        <article class="summary-card"><p>Expenses</p><h2 id="report-expenses">0.00 KM</h2><span class="card-note">This month</span></article>
+        <article class="summary-card"><p>Net savings</p><h2 id="report-savings">0.00 KM</h2><span class="card-note">Income less expenses</span></article>
+    </div>
+    <article class="panel"><h3>Spending by category</h3><div id="report-breakdown"></div><p id="report-empty" class="muted-text" hidden>No expense records this month.</p></article>
+    <article class="panel">
+        <h3>Currency converter</h3>
+        <p class="muted-text">Convert an amount using the latest Frankfurter reference rate.</p>
+        <form id="currency-convert-form" class="d-flex flex-wrap gap-2 align-items-end">
+            <label>Amount<input id="convert-amount" class="form-control" type="number" min="0.01" step="0.01" required></label>
+            <label>From<select id="convert-from" class="form-select"><option>EUR</option><option>BAM</option><option>USD</option><option>GBP</option><option>CHF</option></select></label>
+            <label>To<select id="convert-to" class="form-select"><option>BAM</option><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option></select></label>
+            <button class="primary-button" type="submit">Convert</button>
+        </form>
+        <p id="currency-convert-message" class="muted-text mt-3" role="status" aria-live="polite"></p>
+    </article>
+</section>

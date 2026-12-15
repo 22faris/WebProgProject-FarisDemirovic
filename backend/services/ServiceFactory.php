@@ -3,6 +3,17 @@ declare(strict_types=1);
 
 final class ServiceFactory
 {
+    public static function dashboard(): DashboardService
+    {
+        $pdo = spendwisePdo();
+        return new DashboardService(
+            new UserService(new UserDAO($pdo), $pdo),
+            new CategoryService(new CategoryDAO($pdo), $pdo),
+            new TransactionService(new TransactionDAO($pdo), $pdo),
+            new BudgetService(new BudgetDAO($pdo), $pdo)
+        );
+    }
+
     public static function forResource(string $name): EntityService
     {
         $map=[

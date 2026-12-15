@@ -1,124 +1,21 @@
- <section id="dashboard" class="page-section">
-                    <div class="welcome-row">
-                        <div>
-                            <h2>Welcome back!</h2>
-                            <p>Here's what's happening with your money.</p>
-                        </div>
-                        <button class="primary-button" data-page="transactions">
-                            + View transactions
-                        </button>
-                    </div>
-
-                    <div class="summary-grid">
-                        <article class="summary-card">
-                            <p>Total balance</p>
-                            <h2 id="balance">2,450.00 KM</h2>
-                            <span class="card-note">Across your accounts</span>
-                            <div class="summary-icon purple">$</div>
-                        </article>
-
-                        <article class="summary-card">
-                            <p>Total income</p>
-                            <h2 id="income">3,200.00 KM</h2>
-                            <span class="card-note">This month</span>
-                            <div class="summary-icon green">↗</div>
-                        </article>
-
-                        <article class="summary-card">
-                            <p>Total expenses</p>
-                            <h2 id="expenses">750.00 KM</h2>
-                            <span class="card-note">This month</span>
-                            <div class="summary-icon orange">↘</div>
-                        </article>
-                    </div>
-
-                    <div class="dashboard-grid">
-                        <article class="panel spending-panel">
-                            <div class="panel-heading">
-                                <div>
-                                    <h3>Spending overview</h3>
-                                    <p>Your expenses by category</p>
-                                </div>
-                                <span class="period-label">This month</span>
-                            </div>
-
-                            <div class="chart-placeholder">
-                                <div class="chart-row">
-                                    <span>Food</span>
-                                    <div class="bar-track">
-                                        <div class="bar" style="width: 75%"></div>
-                                    </div>
-                                    <strong>300 KM</strong>
-                                </div>
-                                <div class="chart-row">
-                                    <span>Transport</span>
-                                    <div class="bar-track">
-                                        <div class="bar bar-blue" style="width: 45%"></div>
-                                    </div>
-                                    <strong>180 KM</strong>
-                                </div>
-                                <div class="chart-row">
-                                    <span>Shopping</span>
-                                    <div class="bar-track">
-                                        <div class="bar bar-orange" style="width: 35%"></div>
-                                    </div>
-                                    <strong>140 KM</strong>
-                                </div>
-                                <div class="chart-row">
-                                    <span>Bills</span>
-                                    <div class="bar-track">
-                                        <div class="bar bar-green" style="width: 32.5%"></div>
-                                    </div>
-                                    <strong>130 KM</strong>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="panel">
-                            <div class="panel-heading">
-                                <div>
-                                    <h3>Monthly budget</h3>
-                                    <p>Your spending limit</p>
-                                </div>
-                            </div>
-
-                            <div class="budget-total">
-                                <strong>750 KM</strong>
-                                <span>of 1,200 KM</span>
-                            </div>
-                            <div class="budget-track">
-                                <div class="budget-progress"></div>
-                            </div>
-                            <p class="budget-message">450 KM remaining this month</p>
-                            <button class="secondary-button" data-page="budgets">
-                                Manage budgets
-                            </button>
-                        </article>
-                    </div>
-
-                    <article class="panel transactions-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <h3>Recent transactions</h3>
-                                <p>Your latest financial activity</p>
-                            </div>
-                            <button class="text-button" data-page="transactions">
-                                View all →
-                            </button>
-                        </div>
-
-                        <div class="table-responsive">
-                            <table class="table transaction-table">
-                                <thead>
-                                    <tr>
-                                        <th>TRANSACTION</th>
-                                        <th>DATE</th>
-                                        <th>CATEGORY</th>
-                                        <th>AMOUNT</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="recent-transactions"></tbody>
-                            </table>
-                        </div>
-                    </article>
-                </section>
+<section id="dashboard" class="page-section">
+    <div class="welcome-row"><div><h2 id="dashboard-welcome">Welcome</h2><p>Your account activity for this month.</p></div><button class="primary-button" data-page="transactions">Add a transaction</button></div>
+    <div id="dashboard-user-selector" class="dashboard-user-selector" data-admin-only hidden>
+        <label for="dashboard-user-select">View spending for:</label>
+        <select id="dashboard-user-select" class="form-select" aria-describedby="dashboard-viewing-user"></select>
+        <span id="dashboard-viewing-user" class="muted-text" aria-live="polite">My spending</span>
+    </div>
+    <p id="dashboard-loading" class="muted-text" role="status" aria-live="polite" hidden></p>
+    <div id="dashboard-content" hidden>
+    <div class="summary-grid">
+        <article class="summary-card"><p>Current balance</p><h2 id="balance">0.00 KM</h2><span class="card-note">All recorded income less expenses</span></article>
+        <article class="summary-card"><p>Income</p><h2 id="income">0.00 KM</h2><span class="card-note">This month</span></article>
+        <article class="summary-card"><p>Expenses</p><h2 id="expenses">0.00 KM</h2><span class="card-note">This month</span></article>
+    </div>
+    <div class="dashboard-grid">
+        <article class="panel spending-panel"><div class="panel-heading"><div><h3>Spending overview</h3><p>Expenses by category this month</p></div><span class="period-label">Current month</span></div><div id="dashboard-spending" class="chart-placeholder"></div><p id="dashboard-spending-empty" class="muted-text" hidden>No expenses recorded this month.</p><div class="expense-scale" aria-label="Spending levels relative to the highest category expense this month"><span><i class="expense-low" aria-hidden="true"></i>Lower</span><span><i class="expense-medium" aria-hidden="true"></i>Mid-range</span><span><i class="expense-high" aria-hidden="true"></i>Higher</span><span>Compared with this month's top category</span></div></article>
+        <article class="panel"><div class="panel-heading"><div><h3>Monthly budgets</h3><p>Spending against your limits</p></div></div><div class="budget-total"><strong id="dashboard-budget-spent">0.00 KM</strong><span id="dashboard-budget-limit">of 0.00 KM</span></div><div class="budget-track"><div id="dashboard-budget-progress" class="budget-progress"></div></div><p id="dashboard-budget-message" class="budget-message">No budgets set for this month.</p><button class="secondary-button" data-page="budgets">Manage budgets</button></article>
+    </div>
+    <article class="panel transactions-panel"><div class="panel-heading"><div><h3>Recent transactions</h3><p>Latest account activity</p></div><button class="text-button" data-page="transactions">View all</button></div><div class="table-responsive"><table class="table transaction-table"><thead><tr><th>Description</th><th>Date</th><th>Category</th><th>Amount</th></tr></thead><tbody id="recent-transactions"></tbody></table></div><p id="dashboard-transactions-empty" class="muted-text" hidden>No transactions yet.</p></article>
+    </div>
+</section>

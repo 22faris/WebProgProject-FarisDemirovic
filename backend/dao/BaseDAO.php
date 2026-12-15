@@ -48,6 +48,45 @@ abstract class BaseDAO
         return $statement->fetchAll();
     }
 
+    /** @return list<array<string, mixed>> */
+    public function findAllByUserId(int $userId): array
+    {
+        $statement = $this->pdo->prepare("SELECT * FROM `{$this->table}` WHERE user_id = :user_id ORDER BY id");
+        $statement->execute(['user_id' => $userId]);
+        return $statement->fetchAll();
+    }
+
+    public function findByIdForUser(int $id, int $userId): ?array
+    {
+        $statement = $this->pdo->prepare("SELECT * FROM `{$this->table}` WHERE id = :id AND user_id = :user_id");
+        $statement->execute(['id' => $id, 'user_id' => $userId]);
+        $row = $statement->fetch();
+        return $row === false ? null : $row;
+    }
+
+    public function updateForUser(int $id, int $userId, array $data): bool
+    {
+        $data = $this->validateData($data);
+        $sets = [];
+        foreach (array_keys($data) as $column) {
+            $sets[] = "`{$column}` = :{$column}";
+        }
+        $data['__id'] = $id;
+        $data['__user_id'] = $userId;
+        $statement = $this->pdo->prepare(
+            "UPDATE `{$this->table}` SET " . implode(', ', $sets) . ' WHERE id = :__id AND user_id = :__user_id'
+        );
+        $statement->execute($data);
+        return $statement->rowCount() > 0 || $this->findByIdForUser($id, $userId) !== null;
+    }
+
+    public function deleteForUser(int $id, int $userId): bool
+    {
+        $statement = $this->pdo->prepare("DELETE FROM `{$this->table}` WHERE id = :id AND user_id = :user_id");
+        $statement->execute(['id' => $id, 'user_id' => $userId]);
+        return $statement->rowCount() > 0;
+    }
+
     /** Return false if no row exists; PDO errors are allowed to reach the caller. */
     public function update(int $id, array $data): bool
     {
