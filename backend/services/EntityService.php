@@ -8,6 +8,43 @@ abstract class EntityService
     protected function safe(array $row): array { return $row; }
     public function all(): array { return array_map(fn($row) => $this->safe($row), $this->dao->findAll()); }
     public function get(int $id): array { $row=$this->dao->findById($id); if ($row===null) throw new ApiException(404,'Record not found.','not_found'); return $this->safe($row); }
+    public function allForUser(int $userId): array { return array_map(fn($row) => $this->safe($row), $this->dao->findAllByUserId($userId)); }
+    public function getForUser(int $id, int $userId): array
+    {
+        $row = $this->dao->findByIdForUser($id, $userId);
+        if ($row === null) throw new ApiException(404, 'Record not found.', 'not_found');
+        return $this->safe($row);
+    }
+    public function createForUser(array $data, int $userId): array
+    {
+        $this->rejectOtherOwner($data, $userId);
+        $data['user_id'] = $userId;
+        $id = $this->dao->create($this->validate($data, true));
+        return $this->getForUser($id, $userId);
+    }
+    public function updateForUser(int $id, array $data, int $userId): array
+    {
+        $this->getForUser($id, $userId);
+        $this->rejectOtherOwner($data, $userId);
+        if (!$this->ownerFieldIsImmutable()) $data['user_id'] = $userId;
+        if (!$this->dao->updateForUser($id, $userId, $this->validate($data, false))) {
+            throw new ApiException(404, 'Record not found.', 'not_found');
+        }
+        return $this->getForUser($id, $userId);
+    }
+    public function deleteForUser(int $id, int $userId): void
+    {
+        $this->getForUser($id, $userId);
+        if (!$this->dao->deleteForUser($id, $userId)) throw new ApiException(404, 'Record not found.', 'not_found');
+    }
+    protected function ownerFieldIsImmutable(): bool { return false; }
+
+    private function rejectOtherOwner(array $data, int $userId): void
+    {
+        if (array_key_exists('user_id', $data) && (int) $data['user_id'] !== $userId) {
+            throw new ApiException(403, 'You cannot access another user’s records.', 'forbidden');
+        }
+    }
     public function create(array $data): array { $id=$this->dao->create($this->validate($data,true)); return $this->get($id); }
     public function update(int $id,array $data): array { $this->get($id); if (!$this->dao->update($id,$this->validate($data,false))) throw new ApiException(404,'Record not found.','not_found'); return $this->get($id); }
     public function delete(int $id): void { $this->get($id); if (!$this->dao->delete($id)) throw new ApiException(404,'Record not found.','not_found'); }

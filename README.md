@@ -1,68 +1,83 @@
 # SpendWise | Expense Tracker
 
-SpendWise is a university Web Programming project. Its browser interface remains a static demo with sample transaction data; Milestone 3 adds an independent FlightPHP REST API for the existing MySQL database and a live currency conversion feature.
+SpendWise is a PHP and JavaScript expense tracker built for the Web Programming course. The single page frontend talks to a FlightPHP REST API. The backend uses PDO and MySQL/MariaDB for persistence, JWT bearer tokens for authentication, role and ownership checks for authorization, and Frankfurter for currency conversion.
 
 ## Architecture
 
 ```text
-frontend/ (HTML/CSS/JS SPA and sample JSON)
+frontend/ HTML/CSS/JavaScript SPA
+  -> assets/js/api.js (AJAX, JSON, bearer token, common error handling)
 backend/public/index.php (FlightPHP front controller)
-  -> backend/routes/api.php -> backend/services/ServiceFactory.php
-  -> entity services -> backend/dao/ -> MySQL
-backend/openapi.yaml + backend/docs/index.html (Swagger UI)
+  -> routes/api.php -> middleware -> services -> DAOs -> MySQL/MariaDB
+                                  -> Logger -> backend/logs/{info,error}.log
+backend/openapi.yaml + backend/docs/ (Swagger UI)
 ```
 
-The five database entities are users, user_settings, categories, transactions, and budgets. The database schema and PDO DAOs from Milestone 2 remain in place. Services validate inputs, enforce entity relationships, and call DAOs; routes only parse HTTP input and serialize responses. CRUD endpoints are unauthenticated for this milestone; do not expose this demo API to the public internet. User passwords supplied to the user API are hashed, and `password_hash` is never returned.
+The database entities are users, user settings, categories, transactions, and budgets. Services validate business rules, DAOs contain prepared SQL, and middleware verifies JWTs and enforces roles. Regular users can access only their own financial records. Transaction and budget categories must belong to the same user. Admins can manage all users and entity records.
 
 ## Requirements
 
-- XAMPP with Apache, MySQL, PHP 8.1+ and PDO MySQL enabled.
-- Composer 2. FlightPHP is installed from `backend/composer.json`.
-- Apache `mod_rewrite` and `.htaccess` overrides enabled for the API front controller.
+- XAMPP Apache and MySQL/MariaDB, PHP 8.1 or newer, PDO MySQL enabled.
+- Composer 2 and Node.js for optional JavaScript syntax checks.
+- Apache `mod_rewrite` and `.htaccess` overrides enabled.
 
-Install backend dependencies once:
+Install locked backend dependencies:
 
 ```powershell
-cd backend
+cd C:\xampp\htdocs\WebProgProject-FarisDemirovic\backend
 composer install
 ```
 
-If Composer says ZIP is missing on XAMPP, enable `extension=zip` in the active `php.ini`, restart the terminal, and rerun `composer install`.
+## Local setup
 
-## Local XAMPP setup
+1. Start Apache and MySQL/MariaDB in XAMPP.
+2. Create a local database named `spendwise` if it does not exist. For an empty database only, you may import `backend/database/schema.sql`; that file drops and rebuilds tables, so **never import it over a database with data you need**.
+3. Copy `backend/config/config.example.php` to `backend/config/config.php`. Set the local DSN, database username, and password. Generate a JWT secret with `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"` and put the resulting 64-character value in `jwt_secret`. Keep `config.php` private; it is ignored by Git.
+4. For an existing database, take a backup first, check whether `users.role` exists, and apply the additive migration only if needed:
 
-1. Put/keep the repository under `C:\xampp\htdocs\WebProgProject-FarisDemirovic`.
-2. Start Apache and MySQL in XAMPP Control Panel.
-3. Import `backend/database/schema.sql` using phpMyAdmin. **Importing this file drops and rebuilds the five tables**, so export valuable data first.
-4. Copy `backend/config/config.example.php` to `backend/config/config.php`. Set the local MySQL DSN, username, and password. The local file is ignored by Git.
-5. From repository root run `cd backend; composer install` if dependencies are not installed yet.
-6. Open the SPA at `http://localhost/WebProgProject-FarisDemirovic/frontend/`.
-7. Open API docs at `http://localhost/WebProgProject-FarisDemirovic/backend/docs/`.
+   ```sql
+   SHOW COLUMNS FROM users LIKE 'role';
+   -- If the command returned no row, execute backend/database/migrations/20261213_add_user_role.sql.
+   SELECT role, COUNT(*) FROM users GROUP BY role;
+   ```
 
-The Swagger UI page loads its CSS/JavaScript bundle from unpkg, so the visual documentation needs an internet connection. Currency conversion also requires outbound access from PHP to Frankfurter. The API itself is served by XAMPP Apache; `backend/public/.htaccess` forwards API paths to FlightPHP.
+   Existing accounts become regular users by default. The migration preserves rows and relationships. Do not reimport the baseline schema into an existing database.
+5. Open `http://localhost/WebProgProject-FarisDemirovic/frontend/`. API documentation is at `http://localhost/WebProgProject-FarisDemirovic/backend/docs/`.
 
-## API overview
+Public registration creates a regular user and default BAM settings. It never accepts a role. To make an administrator, first verify the account owner, then use a local database administration session:
 
-All API responses are JSON. Lists and records use `{ "data": ... }`; errors use `{ "error": { "code": "...", "message": "..." } }`. Create returns 201, invalid requests 400, missing records 404, unexpected errors 500, and external-rate outages 503. Password hashes are omitted from all user responses.
-
-For each resource below the implemented methods are `GET /api/{resource}`, `GET /api/{resource}/{id}`, `POST /api/{resource}`, `PUT /api/{resource}/{id}`, `PATCH /api/{resource}/{id}`, and `DELETE /api/{resource}/{id}`:
-
-- `/api/users` (user-settings uses `user_id` as its ID)
-- `/api/user-settings`
-- `/api/categories`
-- `/api/transactions`
-- `/api/budgets`
-
-Currency conversion: `GET /api/exchange/convert?from=EUR&to=BAM&amount=25`. Example response:
-
-```json
-{"data":{"amount":25,"from":"EUR","to":"BAM","rate":1.95583,"converted_amount":48.9,"date":"2026-11-18"}}
+```sql
+UPDATE users
+SET role = 'admin'
+WHERE email = 'verified-account-email' AND role = 'user';
 ```
 
-The backend fetches Frankfurter v2 reference rates (`/v2/rates?base=EUR&quotes=BAM`) with a short timeout and performs the multiplication itself. Frankfurter does not require an API key. The Reports page includes a browser converter that uses this backend endpoint; conversion failures do not affect the rest of the static demo.
+Confirm one row was changed. Do not place credentials or passwords in SQL or source files. Admins can later promote or demote accounts in the User Management page.
 
-## Testing and verification
+## Sign in and permissions
 
-Check PHP syntax with `Get-ChildItem backend -Recurse -Filter *.php | ForEach-Object { php -l $_.FullName }` and JavaScript with `node --check frontend/assets/js/app.js`. `php backend/tests/service_validation_test.php` checks service input validation without requiring MySQL. For database CRUD verification, configure a **disposable** `spendwise` database and run `php backend/tests/dao_crud_test.php`; it rolls back its fixture transaction. Do not run that test against important data. To try APIs, use Swagger UI or `curl.exe`; POST a user and category first, then create a transaction/budget referencing their IDs. No API mutations are run automatically by the project setup.
+Register through the SPA, sign in, and the API returns a signed HS256 JWT that expires after the configured `jwt_ttl_seconds` (default one hour). The browser stores the token for the current SPA session and sends it in the `Authorization: Bearer ...` header on protected API calls. An expired/invalid token clears local state and sends the user to login. A 403 response displays the API's permission message.
 
-The original SPA still loads its local `frontend/assets/data/sampledata.json`; its existing demo forms do not persist to the API. Authentication, ownership authorization, and frontend/database persistence are Milestone 4 or later work.
+Regular users can manage their profile/settings and their own categories, transactions, and budgets. Administrators can manage all users and all entities. The browser keeps the JWT in `localStorage` until logout or expiry; because access tokens are stateless, a copied token remains usable until expiry. Keep the secret private and use a short lifetime appropriate to the deployment.
+
+## API and external rates
+
+The API is rooted at `backend/public/api`. Registration and login are public. All other API routes require a bearer token. `/api/users` and role changes are admin-only. User settings use `user_id` as their resource ID. Unauthenticated requests return 401; authenticated users without permission receive 403. Errors have the form `{ "error": { "code": "...", "message": "..." } }`.
+
+The Reports page uses the protected `/api/exchange/convert` endpoint, which fetches Frankfurter v2 reference rates. No provider key is required; PHP needs outbound internet access. Requests, successful authentication, external API calls, and failures are recorded in `backend/logs/info.log` and `backend/logs/error.log`. Logs are ignored by Git and exclude credentials, tokens, and raw request bodies.
+
+Swagger UI is served from `backend/docs/` and reads `backend/openapi.yaml`. Its UI bundle is loaded from a public CDN and needs internet access.
+
+## Checks
+
+From the repository root:
+
+```powershell
+Get-ChildItem backend -Recurse -Filter *.php | Where-Object { $_.FullName -notmatch '\\vendor\\' } | ForEach-Object { php -l $_.FullName }
+php backend/tests/service_validation_test.php
+php backend/tests/auth_ownership_test.php
+node --check frontend/assets/js/api.js
+node --check frontend/assets/js/app.js
+```
+
+`backend/tests/dao_crud_test.php` is for a disposable test database only. Do not run it against valuable data. Live MariaDB and browser checks require those local services to be running.

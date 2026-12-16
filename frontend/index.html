@@ -1,85 +1,51 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SpendWise | Expense Tracker</title>
-
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css?v=ui-polish-20261215">
 </head>
 <body>
     <div class="app-layout">
         <aside class="sidebar">
-            <a href="#dashboard" class="brand" data-page="dashboard">
-                <span class="brand-icon">$</span>
-                SpendWise
-            </a>
-
+            <a href="#dashboard" class="brand" data-page="dashboard"><span class="brand-icon">$</span> SpendWise</a>
             <p class="menu-label">MENU</p>
-
             <nav class="navigation">
-                <a href="#dashboard" class="nav-link active" data-page="dashboard">
-                    <span>▦</span> Dashboard
-                </a>
-                <a href="#transactions" class="nav-link" data-page="transactions">
-                    <span>⇄</span> Transactions
-                </a>
-                <a href="#budgets" class="nav-link" data-page="budgets">
-                    <span>◎</span> Budgets
-                </a>
-                <a href="#reports" class="nav-link" data-page="reports">
-                    <span>▥</span> Reports
-                </a>
-                <a href="#profile" class="nav-link" data-page="profile">
-                    <span>♙</span> Profile
-                </a>
-                <a href="#login" class="nav-link" data-page="login">
-                    <span>↪</span> Login
-                </a>
-                <a href="#register" class="nav-link" data-page="register">
-                    <span>＋</span> Register
-                </a>
+                <a href="#dashboard" class="nav-link" data-page="dashboard" data-auth-only><span>▦</span> Dashboard</a>
+                <a href="#transactions" class="nav-link" data-page="transactions" data-auth-only><span>↔</span> Transactions</a>
+                <a href="#categories" class="nav-link" data-page="categories" data-auth-only><span>◉</span> Categories</a>
+                <a href="#budgets" class="nav-link" data-page="budgets" data-auth-only><span>◌</span> Budgets</a>
+                <a href="#reports" class="nav-link" data-page="reports" data-auth-only><span>▥</span> Reports</a>
+                <a href="#profile" class="nav-link" data-page="profile" data-auth-only><span>♙</span> Profile & settings</a>
+                <a href="#users" class="nav-link" data-page="users" data-admin-only hidden><span>♧</span> Users</a>
+                <a href="#login" class="nav-link" data-page="login" data-guest-only><span>↪</span> Login</a>
+                <a href="#register" class="nav-link" data-page="register" data-guest-only><span>＋</span> Register</a>
+                <button id="logout-button" class="nav-link nav-button" type="button" data-auth-only hidden><span>⇥</span> Logout</button>
             </nav>
-
             <div class="sidebar-bottom">
-                <div class="user-avatar">FD</div>
-                <div>
-                    <strong>Demo User</strong>
-                    <small>Personal account</small>
-                </div>
+                <div id="sidebar-avatar" class="user-avatar">?</div>
+                <div><strong id="sidebar-user-name">Not signed in</strong><small id="sidebar-user-role">Guest</small></div>
             </div>
         </aside>
-
         <main class="main-content">
             <header class="topbar">
-                <div>
-                    <p class="eyebrow">PERSONAL FINANCE</p>
-                    <h1 id="page-title">Dashboard</h1>
-                </div>
+                <div><p class="eyebrow">PERSONAL FINANCE</p><h1 id="page-title">SpendWise</h1></div>
                 <div class="topbar-right">
-                    <span class="demo-badge">DEMO DATA</span>
-                    <button class="profile-button" data-page="profile">FD</button>
+                    <span class="demo-badge">LIVE ACCOUNT DATA</span>
+                    <button id="topbar-avatar" class="profile-button" data-page="profile" aria-label="Open profile">?</button>
                 </div>
             </header>
-
+            <div id="global-notice" class="global-notice" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+            <p id="api-loading" class="muted-text" role="status" aria-live="polite" hidden>Loading account data…</p>
             <div class="content-area">
-
-               <div id="view-container">
-                    <!-- JavaScript loads each view here -->
-               </div>
-
-                <footer class="footer">
-                    SpendWise · Web Programming Project · Demo version
-                </footer>
+                <div id="view-container"><!-- JavaScript loads each view here --></div>
+                <footer class="footer">SpendWise · Web Programming Project</footer>
             </div>
         </main>
     </div>
-
-    <script src="assets/js/app.js"></script>
+    <script src="assets/js/api.js?v=milestone4"></script>
+    <script src="assets/js/app.js?v=ui-polish-20261215"></script>
 </body>
 </html>

@@ -17,6 +17,7 @@ CREATE TABLE users (
     full_name VARCHAR(100) NOT NULL,
     email VARCHAR(254) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'user') NOT NULL DEFAULT 'user',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_users_email (email),
@@ -82,8 +83,8 @@ CREATE TABLE budgets (
     CONSTRAINT chk_budgets_month_start CHECK (DAYOFMONTH(month) = 1)
 ) ENGINE=InnoDB;
 
-INSERT INTO users (id, full_name, email, password_hash) VALUES
-    (1, 'Sample SpendWise User', 'sample@example.invalid', '!sample-user-has-no-login-password!');
+INSERT INTO users (id, full_name, email, password_hash, role) VALUES
+    (1, 'Sample SpendWise User', 'sample@example.invalid', '!sample-user-has-no-login-password!', 'user');
 
 INSERT INTO user_settings (user_id, preferred_currency) VALUES (1, 'BAM');
 

@@ -1,0 +1,31 @@
+<section id="users" class="page-section">
+    <div class="section-intro"><h2>User management</h2><p>Administrator tools for account records and role assignment.</p></div>
+    <article class="panel">
+        <h3>Create a user account</h3>
+        <form id="admin-user-form" class="transaction-form">
+            <div><label for="admin-user-name">Full name</label><input id="admin-user-name" class="form-control" type="text" maxlength="100" required></div>
+            <div><label for="admin-user-email">Email</label><input id="admin-user-email" class="form-control" type="email" maxlength="254" required></div>
+            <div><label for="admin-user-password">Initial password</label><input id="admin-user-password" class="form-control" type="password" minlength="8" required></div>
+            <button class="primary-button" type="submit">Create regular user</button>
+        </form>
+        <p id="admin-user-message" class="muted-text mt-3" role="status" aria-live="polite"></p>
+    </article>
+    <article class="panel">
+        <h3>Accounts</h3>
+        <div class="table-responsive"><table class="table admin-users-table"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead><tbody id="user-list"></tbody></table></div>
+        <p id="user-empty" class="muted-text" hidden>No user records.</p>
+    </article>
+</section>
+<section class="page-section mt-4">
+    <div class="section-intro"><h2>User settings</h2><p>Administrators can inspect and manage each account's preferred currency.</p></div>
+    <article class="panel">
+        <form id="admin-settings-form" class="transaction-form">
+            <div><label for="settings-owner">Create settings for account</label><select id="settings-owner" class="form-select" required></select></div>
+            <div><label for="settings-currency">Preferred currency</label><select id="settings-currency" class="form-select"><option value="BAM">BAM</option><option value="EUR">EUR</option><option value="USD">USD</option></select></div>
+            <button class="primary-button" type="submit">Create settings</button>
+        </form>
+        <p id="admin-settings-message" class="muted-text mt-3" role="status" aria-live="polite"></p>
+        <div class="table-responsive"><table class="table"><thead><tr><th>User ID</th><th>Preferred currency</th><th>Actions</th></tr></thead><tbody id="settings-list"></tbody></table></div>
+        <p id="settings-empty" class="muted-text" hidden>No settings records found.</p>
+    </article>
+</section>

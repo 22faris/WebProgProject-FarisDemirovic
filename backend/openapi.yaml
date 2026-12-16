@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: SpendWise API
-  description: REST API for the SpendWise database entities and currency conversion.
+  description: REST API for SpendWise. Registration and login are public; every other route requires a bearer JWT. Admin-only user-management operations return 403 for regular users. Regular users' private resources are scoped to their authenticated account.
   version: 1.0.0
 servers:
   - url: ./public
@@ -13,17 +13,144 @@ tags:
   - name: Transactions
   - name: Budgets
   - name: Currency
+  - name: Authentication
+  - name: Dashboard
+security:
+  - BearerAuth: []
 paths:
+  /api/auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register a regular user
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [full_name, email, password, password_confirmation]
+              properties:
+                full_name: {type: string, maxLength: 100}
+                email: {type: string, format: email}
+                password: {type: string, format: password, minLength: 8}
+                password_confirmation: {type: string, format: password, minLength: 8}
+      responses:
+        '201': {$ref: '#/components/responses/Created'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '409': {description: Email already registered}
+  /api/auth/login:
+    post:
+      tags: [Authentication]
+      summary: Sign in and receive a JWT access token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string, format: email}
+                password: {type: string, format: password}
+      responses:
+        '200':
+          description: Authenticated; token expires according to server configuration
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      token: {type: string}
+                      token_type: {type: string, example: Bearer}
+                      expires_in: {type: integer, example: 3600}
+                      user: {$ref: '#/components/schemas/UserRecord'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/auth/me:
+    get:
+      tags: [Authentication]
+      summary: Return the authenticated user's profile
+      responses:
+        '200': {$ref: '#/components/responses/Item'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    patch:
+      tags: [Authentication]
+      summary: Update the authenticated user's own profile
+      requestBody: {$ref: '#/components/requestBodies/UserUpdate'}
+      responses:
+        '200': {$ref: '#/components/responses/Item'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/auth/logout:
+    post:
+      tags: [Authentication]
+      summary: End the client session by discarding its bearer token
+      description: Access tokens are stateless and remain valid until expiration; the frontend removes its token on logout.
+      responses:
+        '200': {description: Logged out}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/dashboard/overview:
+    get:
+      tags: [Dashboard]
+      summary: Get a user-scoped financial dashboard overview
+      description: Defaults to the authenticated account. An administrator may provide user_id to select another account. A regular user may only request their own account; the server authorizes this using the verified bearer JWT identity. The returned user summary contains no credentials or password data.
+      parameters:
+        - {name: user_id, in: query, required: false, schema: {type: integer, minimum: 1}, description: Optional target account ID. Only an administrator may select another user.}
+      responses:
+        '200':
+          description: Account-scoped dashboard data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    required: [user, categories, transactions, budgets]
+                    properties:
+                      user: {type: object, required: [id, full_name], properties: {id: {type: integer}, full_name: {type: string}}}
+                      categories: {type: array, items: {$ref: '#/components/schemas/CategoryRecord'}}
+                      transactions: {type: array, items: {$ref: '#/components/schemas/TransactionRecord'}}
+                      budgets: {type: array, items: {$ref: '#/components/schemas/BudgetRecord'}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        default: {$ref: '#/components/responses/InternalServerError'}
+  /api/users/{id}/role:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    patch:
+      tags: [Users]
+      summary: Change a user's role (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: {type: string, enum: [admin, user]}
+      responses:
+        '200': {$ref: '#/components/responses/Item'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
   /api/users:
     get:
       tags: [Users]
-      summary: List users
+      summary: List users (admin only)
       responses:
         '200': {$ref: '#/components/responses/List'}
         default: {$ref: '#/components/responses/InternalServerError'}
     post:
       tags: [Users]
-      summary: Create a user (password is hashed and never returned)
+      summary: Create a regular user (admin only; password is hashed and never returned)
       requestBody: {$ref: '#/components/requestBodies/User'}
       responses:
         '201': {$ref: '#/components/responses/Created'}
@@ -33,14 +160,14 @@ paths:
     parameters: [{$ref: '#/components/parameters/Id'}]
     get:
       tags: [Users]
-      summary: Get one user
+      summary: Get one user (admin only)
       responses:
         '200': {$ref: '#/components/responses/Item'}
         '404': {$ref: '#/components/responses/NotFound'}
         default: {$ref: '#/components/responses/InternalServerError'}
     put:
       tags: [Users]
-      summary: Update user fields
+      summary: Update user fields (admin only)
       requestBody: {$ref: '#/components/requestBodies/UserUpdate'}
       responses:
         '200': {$ref: '#/components/responses/Item'}
@@ -49,12 +176,12 @@ paths:
         default: {$ref: '#/components/responses/InternalServerError'}
     patch:
       tags: [Users]
-      summary: Partially update user fields
+      summary: Partially update user fields (admin only)
       requestBody: {$ref: '#/components/requestBodies/UserUpdate'}
       responses: {'200': {$ref: '#/components/responses/Item'}, '400': {$ref: '#/components/responses/BadRequest'}, '404': {$ref: '#/components/responses/NotFound'}, default: {$ref: '#/components/responses/InternalServerError'}}
     delete:
       tags: [Users]
-      summary: Delete a user and cascading data
+      summary: Delete a user and cascading data (admin only)
       responses:
         '200': {$ref: '#/components/responses/Deleted'}
         '404': {$ref: '#/components/responses/NotFound'}
@@ -141,7 +268,7 @@ components:
         error: {type: object, properties: {code: {type: string}, message: {type: string}}, example: {code: invalid_request, message: amount must be positive}}
     DataList: {type: object, properties: {data: {type: array, items: {oneOf: [{$ref: '#/components/schemas/UserRecord'}, {$ref: '#/components/schemas/SettingsRecord'}, {$ref: '#/components/schemas/CategoryRecord'}, {$ref: '#/components/schemas/TransactionRecord'}, {$ref: '#/components/schemas/BudgetRecord'}]}}}}
     DataItem: {type: object, properties: {data: {oneOf: [{$ref: '#/components/schemas/UserRecord'}, {$ref: '#/components/schemas/SettingsRecord'}, {$ref: '#/components/schemas/CategoryRecord'}, {$ref: '#/components/schemas/TransactionRecord'}, {$ref: '#/components/schemas/BudgetRecord'}]}}}
-    UserRecord: {type: object, required: [id, full_name, email, created_at], properties: {id: {type: integer}, full_name: {type: string}, email: {type: string, format: email}, created_at: {type: string, format: date-time}}, description: password_hash is never returned}
+    UserRecord: {type: object, required: [id, full_name, email, role, created_at], properties: {id: {type: integer}, full_name: {type: string}, email: {type: string, format: email}, role: {type: string, enum: [admin, user]}, created_at: {type: string, format: date-time}}, description: password_hash is never returned}
     SettingsRecord: {type: object, required: [user_id, preferred_currency, updated_at], properties: {user_id: {type: integer}, preferred_currency: {type: string}, updated_at: {type: string, format: date-time}}}
     CategoryRecord: {type: object, required: [id, user_id, name, type], properties: {id: {type: integer}, user_id: {type: integer}, name: {type: string}, type: {type: string, enum: [income, expense]}}}
     TransactionRecord: {type: object, required: [id, user_id, category_id, amount, type, description, transaction_date, created_at], properties: {id: {type: integer}, user_id: {type: integer}, category_id: {type: integer}, amount: {type: string, pattern: '^\d+\.\d{2}$'}, type: {type: string, enum: [income, expense]}, description: {type: string}, transaction_date: {type: string, format: date}, created_at: {type: string, format: date-time}}}
@@ -150,13 +277,13 @@ components:
     CurrencyConversion: {type: object, required: [amount, from, to, rate, converted_amount, date], properties: {amount: {type: number}, from: {type: string}, to: {type: string}, rate: {type: number}, converted_amount: {type: number}, date: {type: string, format: date}}}
     User: {type: object, required: [full_name, email, password], properties: {full_name: {type: string, maxLength: 100}, email: {type: string, format: email}, password: {type: string, format: password, minLength: 8}}, example: {full_name: Sample User, email: user@example.com, password: a-strong-demo-password}}
     UserUpdate: {type: object, properties: {full_name: {type: string}, email: {type: string, format: email}, password: {type: string, minLength: 8}}, example: {full_name: Updated Sample User}}
-    Settings: {type: object, required: [user_id, preferred_currency], properties: {user_id: {type: integer, minimum: 1}, preferred_currency: {type: string, pattern: '^[A-Z]{3}$'}}, example: {user_id: 1, preferred_currency: BAM}}
+    Settings: {type: object, required: [preferred_currency], properties: {user_id: {type: integer, minimum: 1, description: Required for admins; regular users are scoped to their authenticated ID}, preferred_currency: {type: string, pattern: '^[A-Z]{3}$'}}, example: {user_id: 1, preferred_currency: BAM}}
     SettingsUpdate: {type: object, required: [preferred_currency], properties: {preferred_currency: {type: string, pattern: '^[A-Z]{3}$'}}, example: {preferred_currency: EUR}}
-    Category: {type: object, required: [user_id, name, type], properties: {user_id: {type: integer}, name: {type: string, maxLength: 50}, type: {type: string, enum: [income, expense]}}, example: {user_id: 1, name: Food, type: expense}}
-    CategoryUpdate: {type: object, properties: {user_id: {type: integer}, name: {type: string}, type: {type: string, enum: [income, expense]}}, example: {name: Groceries}}
-    Transaction: {type: object, required: [user_id, category_id, amount, type, description, transaction_date], properties: {user_id: {type: integer}, category_id: {type: integer}, amount: {type: number, exclusiveMinimum: true, minimum: 0}, type: {type: string, enum: [income, expense]}, description: {type: string, maxLength: 255}, transaction_date: {type: string, format: date}}, example: {user_id: 1, category_id: 1, amount: 12.5, type: expense, description: Groceries, transaction_date: '2026-11-19'}}
+    Category: {type: object, required: [name, type], properties: {user_id: {type: integer, description: Admins specify an owner; regular users are scoped to their authenticated ID}, name: {type: string, maxLength: 50}, type: {type: string, enum: [income, expense]}}, example: {user_id: 1, name: Food, type: expense}}
+    CategoryUpdate: {type: object, properties: {name: {type: string}, type: {type: string, enum: [income, expense]}}, example: {name: Groceries}, description: Category ownership is fixed at creation to preserve linked entity ownership.}
+    Transaction: {type: object, required: [category_id, amount, type, description, transaction_date], properties: {user_id: {type: integer, description: Admins specify an owner; regular users are scoped to their authenticated ID}, category_id: {type: integer}, amount: {type: number, exclusiveMinimum: true, minimum: 0}, type: {type: string, enum: [income, expense]}, description: {type: string, maxLength: 255}, transaction_date: {type: string, format: date}}, example: {user_id: 1, category_id: 1, amount: 12.5, type: expense, description: Groceries, transaction_date: '2026-11-19'}}
     TransactionUpdate: {type: object, properties: {user_id: {type: integer}, category_id: {type: integer}, amount: {type: number}, type: {type: string, enum: [income, expense]}, description: {type: string}, transaction_date: {type: string, format: date}}, example: {amount: 14.25}}
-    Budget: {type: object, required: [user_id, category_id, amount_limit, month], properties: {user_id: {type: integer}, category_id: {type: integer}, amount_limit: {type: number, exclusiveMinimum: true, minimum: 0}, month: {type: string, format: date, description: First day of month}}, example: {user_id: 1, category_id: 1, amount_limit: 400, month: '2026-11-01'}}
+    Budget: {type: object, required: [category_id, amount_limit, month], properties: {user_id: {type: integer, description: Admins specify an owner; regular users are scoped to their authenticated ID}, category_id: {type: integer}, amount_limit: {type: number, exclusiveMinimum: true, minimum: 0}, month: {type: string, format: date, description: First day of month}}, example: {user_id: 1, category_id: 1, amount_limit: 400, month: '2026-11-01'}}
     BudgetUpdate: {type: object, properties: {user_id: {type: integer}, category_id: {type: integer}, amount_limit: {type: number}, month: {type: string, format: date}}, example: {amount_limit: 425}}
   requestBodies:
     User: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
@@ -175,5 +302,12 @@ components:
     Created: {description: Created resource, content: {application/json: {schema: {$ref: '#/components/schemas/DataItem'}, example: {data: {id: 9}}}}}
     Deleted: {description: Deleted, content: {application/json: {example: {message: Record deleted.}}}}
     BadRequest: {description: Invalid request, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Unauthorized: {description: Missing, invalid, or expired bearer token, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Forbidden: {description: Authenticated user does not have permission, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     NotFound: {description: Record not found, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
     InternalServerError: {description: Unexpected server error, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

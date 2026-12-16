@@ -16,6 +16,7 @@ erDiagram
         varchar full_name
         varchar email UK
         varchar password_hash
+        enum role "admin | user; defaults to user"
         timestamp created_at
     }
     USER_SETTINGS {

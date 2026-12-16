@@ -1,43 +1,26 @@
-  <!-- BUDGETS -->
-                <section id="budgets" class="page-section hidden">
-                    <div class="section-intro">
-                        <h2>My budgets</h2>
-                        <p>Keep your spending within your limits.</p>
-                    </div>
-                    <div class="summary-grid">
-                        <article class="summary-card">
-                            <p>Total budget</p>
-                            <h2>1,200 KM</h2>
-                            <span class="card-note">Planned this month</span>
-                        </article>
-                        <article class="summary-card">
-                            <p>Amount spent</p>
-                            <h2>750 KM</h2>
-                            <span class="card-note">62.5% of budget</span>
-                        </article>
-                        <article class="summary-card">
-                            <p>Remaining</p>
-                            <h2>450 KM</h2>
-                            <span class="card-note">Available to spend</span>
-                        </article>
-                    </div>
-                    <article class="panel">
-                        <h3>Category budgets</h3>
-                        <div class="budget-item">
-                            <div class="budget-item-heading"><span>Food</span><span>300 / 400 KM</span></div>
-                            <div class="budget-track"><div class="budget-progress" style="width:75%"></div></div>
-                        </div>
-                        <div class="budget-item">
-                            <div class="budget-item-heading"><span>Transport</span><span>180 / 300 KM</span></div>
-                            <div class="budget-track"><div class="budget-progress blue-progress" style="width:60%"></div></div>
-                        </div>
-                        <div class="budget-item">
-                            <div class="budget-item-heading"><span>Shopping</span><span>140 / 200 KM</span></div>
-                            <div class="budget-track"><div class="budget-progress orange-progress" style="width:70%"></div></div>
-                        </div>
-                        <div class="budget-item">
-                            <div class="budget-item-heading"><span>Bills</span><span>130 / 300 KM</span></div>
-                            <div class="budget-track"><div class="budget-progress green-progress" style="width:43.3%"></div></div>
-                        </div>
-                    </article>
-                </section>
+<section id="budgets" class="page-section">
+    <div class="section-intro"><h2>Budgets</h2><p>Set monthly limits for your expense categories.</p></div>
+    <div class="summary-grid">
+        <article class="summary-card"><p>Total budget</p><h2 id="budget-total">0.00 KM</h2><span class="card-note">For the selected month</span></article>
+        <article class="summary-card"><p>Amount spent</p><h2 id="budget-spent">0.00 KM</h2><span class="card-note">Matching expenses</span></article>
+        <article class="summary-card"><p>Remaining</p><h2 id="budget-remaining">0.00 KM</h2><span class="card-note">Available to spend</span></article>
+    </div>
+    <article class="panel">
+        <h3 id="budget-form-heading">Add a budget</h3>
+        <form id="budget-form" class="transaction-form">
+            <input id="budget-id" type="hidden">
+            <div data-admin-only hidden><label for="budget-owner">Owner</label><select id="budget-owner" class="form-select"></select></div>
+            <div><label for="budget-category">Expense category</label><select id="budget-category" class="form-select" required></select></div>
+            <div><label for="budget-amount">Monthly limit (KM)</label><input id="budget-amount" class="form-control" type="number" min="0.01" step="0.01" required></div>
+            <div><label for="budget-month">Month</label><input id="budget-month" class="form-control" type="month" required></div>
+            <button class="primary-button" type="submit">Save budget</button>
+            <button id="budget-cancel-edit" class="secondary-button" type="button" hidden>Cancel edit</button>
+        </form>
+        <p id="budget-message" class="muted-text mt-3" role="status" aria-live="polite"></p>
+    </article>
+    <article class="panel">
+        <h3>Category budgets</h3>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Category</th><th>Month</th><th>Spent</th><th>Limit</th><th>Actions</th></tr></thead><tbody id="budget-list"></tbody></table></div>
+        <p id="budget-empty" class="muted-text" hidden>No budgets yet. Add a budget above.</p>
+    </article>
+</section>

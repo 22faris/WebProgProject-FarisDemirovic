@@ -1,0 +1,20 @@
+<section id="categories" class="page-section">
+    <div class="section-intro"><h2>Categories</h2><p>Organize the income and expenses used by transactions and budgets.</p></div>
+    <article class="panel">
+        <h3 id="category-form-heading">Add a category</h3>
+        <form id="category-form" class="transaction-form">
+            <input id="category-id" type="hidden">
+            <div data-admin-only hidden><label for="category-owner">Owner</label><select id="category-owner" class="form-select"></select></div>
+            <div><label for="category-name">Name</label><input id="category-name" class="form-control" type="text" maxlength="50" required></div>
+            <div><label for="category-type">Type</label><select id="category-type" class="form-select"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+            <button class="primary-button" type="submit">Save category</button>
+            <button id="category-cancel-edit" class="secondary-button" type="button" hidden>Cancel edit</button>
+        </form>
+        <p id="category-message" class="muted-text mt-3" role="status" aria-live="polite"></p>
+    </article>
+    <article class="panel">
+        <h3>Your categories</h3>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Name</th><th>Type</th><th data-admin-only hidden>Owner ID</th><th>Actions</th></tr></thead><tbody id="category-list"></tbody></table></div>
+        <p id="category-empty" class="muted-text" hidden>No categories yet. Add one above.</p>
+    </article>
+</section>
